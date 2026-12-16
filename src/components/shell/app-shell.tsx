@@ -7,6 +7,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { Menu, SquarePen } from "lucide-react";
 import { motion } from "framer-motion";
 import { FloatingSidebar } from "@/components/shell/floating-sidebar";
+import { ThemeToggleButton } from "@/components/theme/theme-switcher";
 import { GlassDialog } from "@/components/ui/dialog";
 import { CHARJA_NAV_ITEMS } from "@/config/navigation";
 import { cn } from "@/lib/utils";
@@ -70,8 +71,8 @@ export function AppShell({ supabaseConfigured, children }: AppShellProps) {
 
       <div
         className={cn(
-          "transition-all duration-200",
-          collapsed ? "lg:pl-[84px]" : "lg:pl-[264px]"
+          "pb-20 transition-all duration-200 lg:pb-0",
+          collapsed ? "lg:pl-[92px]" : "lg:pl-[264px]"
         )}
       >
         {/* Minimal Top Bar */}
@@ -99,6 +100,7 @@ export function AppShell({ supabaseConfigured, children }: AppShellProps) {
             </div>
 
             <div className="flex items-center gap-2">
+              <ThemeToggleButton />
               <Link
                 href="/?new=1"
                 aria-label="New Chat"

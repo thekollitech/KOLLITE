@@ -9,6 +9,13 @@
     color: #ffffff;
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
     -webkit-font-smoothing: antialiased;
+    transition: background-color 0.22s ease, color 0.22s ease;
+  }
+
+  html.light,
+  html.light body {
+    background-color: #f8fafc;
+    color: #1e293b;
   }
 
   * {
@@ -23,6 +30,16 @@
       radial-gradient(ellipse 65% 50% at 78% 12%, rgba(13, 148, 136, 0.24), transparent 65%),
       radial-gradient(ellipse 55% 45% at 18% 88%, rgba(13, 148, 136, 0.16), transparent 60%),
       radial-gradient(ellipse 80% 60% at 50% 0%, rgba(255, 255, 255, 0.06), transparent 70%);
+    transition: background-color 0.25s ease, color 0.25s ease;
+  }
+
+  html.light .charja-canvas {
+    background-color: #f8fafc;
+    background-image:
+      radial-gradient(ellipse 65% 50% at 78% 12%, rgba(13, 148, 136, 0.1), transparent 65%),
+      radial-gradient(ellipse 55% 45% at 18% 88%, rgba(15, 41, 74, 0.06), transparent 60%),
+      radial-gradient(ellipse 80% 60% at 50% 0%, rgba(255, 255, 255, 0.9), transparent 70%);
+    color: #1e293b;
   }
 
   .liquid-glass-dark {
@@ -34,6 +51,19 @@
       inset 0 1px 0 rgba(255, 255, 255, 0.22),
       inset 0 -1px 0 rgba(13, 148, 136, 0.14),
       0 18px 44px rgba(15, 41, 74, 0.45);
+    transition: background-color 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+  }
+
+  html.light .liquid-glass-dark {
+    background: rgba(255, 255, 255, 0.78);
+    backdrop-filter: blur(24px) saturate(155%);
+    -webkit-backdrop-filter: blur(24px) saturate(155%);
+    border: 1px solid rgba(203, 213, 225, 0.85);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.95),
+      inset 0 -1px 0 rgba(13, 148, 136, 0.08),
+      0 18px 44px rgba(15, 41, 74, 0.08);
+    color: #1e293b;
   }
 
   .liquid-glass-composer {
@@ -44,6 +74,18 @@
     box-shadow:
       inset 0 1px 0 rgba(255, 255, 255, 0.28),
       0 20px 50px rgba(15, 41, 74, 0.42);
+    transition: background-color 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+  }
+
+  html.light .liquid-glass-composer {
+    background: rgba(255, 255, 255, 0.88);
+    backdrop-filter: blur(24px) saturate(160%);
+    -webkit-backdrop-filter: blur(24px) saturate(160%);
+    border: 1px solid rgba(203, 213, 225, 0.95);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 1),
+      0 20px 50px rgba(15, 41, 74, 0.09);
+    color: #1e293b;
   }
 
   .liquid-glass-panel {
@@ -57,6 +99,15 @@
     color: #1e293b;
   }
 
+  html.light .liquid-glass-panel {
+    background: rgba(255, 255, 255, 0.92);
+    border: 1px solid #e2e8f0;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 1),
+      0 12px 32px rgba(15, 41, 74, 0.07);
+    color: #1e293b;
+  }
+
   .liquid-glass-card {
     background: rgba(255, 255, 255, 0.93);
     backdrop-filter: blur(12px);
@@ -65,6 +116,15 @@
     box-shadow:
       inset 0 1px 0 rgba(255, 255, 255, 0.95),
       0 10px 28px rgba(15, 41, 74, 0.24);
+    color: #1e293b;
+  }
+
+  html.light .liquid-glass-card {
+    background: rgba(255, 255, 255, 0.96);
+    border: 1px solid #e2e8f0;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 1),
+      0 8px 24px rgba(15, 41, 74, 0.06);
     color: #1e293b;
   }
 
@@ -82,4 +142,76 @@
     letter-spacing: 0.12em;
     text-transform: uppercase;
   }
+}
+
+/* Light Theme semantic overrides for dark-canvas utility classes across all 18 modules */
+html.light .text-charja-white,
+html.light .text-charja-white\/95,
+html.light .text-charja-white\/90 {
+  color: #0f294a;
+}
+
+html.light .bg-charja-teal.text-charja-white,
+html.light .bg-charja-teal .text-charja-white,
+html.light .bg-charja-navy.text-charja-white,
+html.light .bg-charja-navy .text-charja-white,
+html.light .kollite-hero-gradient .text-charja-white {
+  color: #ffffff;
+}
+
+html.light .text-charja-white\/85,
+html.light .text-charja-white\/80,
+html.light .text-charja-white\/75,
+html.light .text-charja-white\/70 {
+  color: #1e293b;
+}
+
+html.light .text-charja-white\/65,
+html.light .text-charja-white\/60,
+html.light .text-charja-white\/55,
+html.light .text-charja-white\/50 {
+  color: #475569;
+}
+
+html.light .text-charja-white\/45,
+html.light .text-charja-white\/40,
+html.light .text-charja-white\/35,
+html.light .text-charja-white\/30 {
+  color: #64748b;
+}
+
+html.light .placeholder\:text-charja-white\/55::placeholder,
+html.light .placeholder\:text-charja-white\/50::placeholder,
+html.light .placeholder\:text-charja-white\/45::placeholder,
+html.light .placeholder\:text-charja-white\/40::placeholder {
+  color: #64748b;
+}
+
+html.light .disabled\:bg-charja-white\/15:disabled {
+  background-color: #e2e8f0;
+}
+
+html.light .disabled\:text-charja-white\/45:disabled {
+  color: #64748b;
+}
+
+html.light .bg-charja-white\/10,
+html.light .bg-charja-white\/15 {
+  background-color: rgba(241, 245, 249, 0.85);
+}
+
+html.light .bg-charja-white\/5 {
+  background-color: rgba(241, 245, 249, 0.55);
+}
+
+html.light .hover\:bg-charja-white\/10:hover,
+html.light .hover\:bg-charja-white\/15:hover,
+html.light .hover\:bg-charja-white\/20:hover {
+  background-color: rgba(15, 41, 74, 0.06);
+}
+
+html.light .border-charja-white\/10,
+html.light .border-charja-white\/15,
+html.light .border-charja-white\/20 {
+  border-color: #cbd5e1;
 }

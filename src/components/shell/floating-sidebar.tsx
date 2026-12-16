@@ -29,6 +29,7 @@ import {
   X
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { ThemePreferenceControl } from "@/components/theme/theme-switcher";
 
 const PRIMARY_NAV = [
   { label: "KOLLITE AI", href: "/", icon: Sparkles },
@@ -79,26 +80,57 @@ export function FloatingSidebar({
     if (isSecondaryActive) setMoreOpen(true);
   }, [isSecondaryActive]);
 
+  React.useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setProfileOpen(false);
+        onCloseMobile();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [onCloseMobile]);
+
   const handleNewChat = () => {
     onCloseMobile();
     router.push("/?new=1");
   };
 
+  const renderTileButton = (
+    Icon: typeof Sparkles,
+    isActive: boolean,
+    accentPrimary = false
+  ) => (
+    <span
+      className={cn(
+        "flex h-9 w-9 shrink-0 items-center justify-center rounded-[13px] border transition-all duration-200",
+        accentPrimary
+          ? "border-charja-teal/60 bg-charja-teal text-white shadow-[0_6px_18px_rgba(13,148,136,0.42)]"
+          : isActive
+          ? "border-charja-teal/60 bg-charja-teal text-white shadow-[0_6px_18px_rgba(13,148,136,0.38)]"
+          : "border-charja-white/15 bg-charja-white/10 text-charja-white/80 group-hover:scale-105 group-hover:border-charja-teal/40 group-hover:bg-charja-white/15 group-hover:text-charja-white"
+      )}
+    >
+      <Icon className="h-4 w-4" />
+    </span>
+  );
+
   const renderSidebarContent = (isCompact: boolean) => (
-    <div className="liquid-glass-dark flex h-full flex-col rounded-[22px] p-3 text-charja-white">
+    <div className="liquid-glass-dark flex h-full flex-col rounded-[26px] p-3 text-charja-white">
       {/* Brand + Collapse */}
-      <div className="flex items-center justify-between gap-2 px-1.5 py-1">
+      <div className={cn("flex items-center justify-between gap-2 px-1 py-1", isCompact && "flex-col")}>
         <Link
           href="/"
           onClick={onCloseMobile}
-          className="flex items-center gap-2.5 overflow-hidden"
+          title="KOLLITE Home"
+          className="flex items-center gap-2.5 overflow-hidden rounded-[12px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-charja-teal"
         >
           <Image
             src="/images/kollite-logo.png"
             alt="KOLLITE"
-            width={26}
-            height={26}
-            className="h-6 w-6 shrink-0 object-contain"
+            width={28}
+            height={28}
+            className="h-7 w-7 shrink-0 object-contain"
           />
           {!isCompact && (
             <span className="truncate text-[14px] font-semibold tracking-tight text-charja-white">
@@ -110,8 +142,9 @@ export function FloatingSidebar({
         <button
           type="button"
           onClick={onToggleCollapse}
-          aria-label={isCompact ? "Expand sidebar" : "Collapse sidebar"}
-          className="hidden rounded-[10px] p-1.5 text-charja-white/70 transition-colors hover:bg-charja-white/10 hover:text-charja-white lg:inline-flex"
+          aria-label={isCompact ? "Expand dock" : "Collapse to icon dock"}
+          title={isCompact ? "Expand dock" : "Collapse to icon dock"}
+          className="hidden rounded-[11px] border border-transparent p-1.5 text-charja-white/70 transition-colors hover:border-charja-white/15 hover:bg-charja-white/10 hover:text-charja-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-charja-teal lg:inline-flex"
         >
           {isCompact ? (
             <PanelLeftOpen className="h-4 w-4" />
@@ -130,19 +163,19 @@ export function FloatingSidebar({
         </button>
       </div>
 
-      {/* Primary Quick Actions */}
+      {/* Primary Dock Actions */}
       <div className="mt-3 space-y-1.5">
         <button
           type="button"
           onClick={handleNewChat}
           title="New Chat"
           className={cn(
-            "flex w-full items-center gap-2.5 rounded-[10px] bg-charja-teal px-3 py-2 text-[13px] font-medium text-charja-white shadow-[0_0_18px_rgba(13,148,136,0.35)] transition-all hover:bg-charja-teal/90",
-            isCompact && "justify-center px-0"
+            "group flex w-full items-center gap-2.5 rounded-[14px] p-1 text-[13px] font-medium text-charja-white transition-all hover:bg-charja-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-charja-teal",
+            isCompact && "justify-center p-0"
           )}
         >
-          <SquarePen className="h-4 w-4 shrink-0" />
-          {!isCompact && <span>New Chat</span>}
+          {renderTileButton(SquarePen, true, true)}
+          {!isCompact && <span className="truncate pr-2">New Chat</span>}
         </button>
 
         <button
@@ -153,24 +186,26 @@ export function FloatingSidebar({
           }}
           title="Search (⌘K)"
           className={cn(
-            "flex w-full items-center justify-between rounded-[10px] border border-charja-white/15 bg-charja-white/5 px-3 py-1.5 text-[13px] text-charja-white/80 transition-colors hover:bg-charja-white/10 hover:text-charja-white",
-            isCompact && "justify-center px-0"
+            "group flex w-full items-center justify-between rounded-[14px] p-1 text-[13px] text-charja-white/80 transition-all hover:bg-charja-white/10 hover:text-charja-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-charja-teal",
+            isCompact && "justify-center p-0"
           )}
         >
           <span className="flex items-center gap-2.5">
-            <Search className="h-4 w-4 shrink-0" />
+            {renderTileButton(Search, false)}
             {!isCompact && <span>Search</span>}
           </span>
           {!isCompact && (
-            <kbd className="rounded bg-charja-white/10 px-1.5 py-0.5 text-[10px] font-medium text-charja-white/75">
+            <kbd className="mr-1.5 rounded bg-charja-white/10 px-1.5 py-0.5 text-[10px] font-medium text-charja-white/75">
               ⌘K
             </kbd>
           )}
         </button>
       </div>
 
-      {/* Navigation */}
-      <nav aria-label="Main navigation" className="mt-4 flex-1 space-y-0.5 overflow-y-auto">
+      <div className="my-2.5 h-px bg-charja-white/15" />
+
+      {/* Main Dock Navigation */}
+      <nav aria-label="Main navigation" className="flex-1 space-y-1 overflow-y-auto pr-0.5">
         {PRIMARY_NAV.map((item) => {
           const Icon = item.icon;
           const isActive =
@@ -185,31 +220,76 @@ export function FloatingSidebar({
               title={item.label}
               aria-current={isActive ? "page" : undefined}
               className={cn(
-                "flex items-center gap-2.5 rounded-[10px] border px-3 py-2 text-[13px] font-medium transition-all",
+                "group relative flex items-center gap-2.5 rounded-[15px] p-1 text-[13px] font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-charja-teal",
                 isActive
-                  ? "border-charja-teal/40 bg-charja-teal/20 text-charja-white shadow-[inset_0_1px_0_rgba(255,255,255,0.18)]"
-                  : "border-transparent text-charja-white/75 hover:bg-charja-white/10 hover:text-charja-white",
-                isCompact && "justify-center px-0"
+                  ? "bg-charja-white/10 text-charja-white"
+                  : "text-charja-white/75 hover:bg-charja-white/10 hover:text-charja-white",
+                isCompact && "justify-center p-0"
               )}
             >
-              <Icon
-                className={cn(
-                  "h-4 w-4 shrink-0",
-                  isActive ? "text-charja-teal" : "text-charja-white/65"
-                )}
-              />
+              {renderTileButton(Icon, isActive)}
               {!isCompact && <span className="truncate">{item.label}</span>}
             </Link>
           );
         })}
 
+        {/* Expandable Secondary Dock Modules */}
+        <div className="pt-1">
+          <button
+            type="button"
+            onClick={() => setMoreOpen((v) => !v)}
+            aria-expanded={moreOpen}
+            title="Workspace tools"
+            className={cn(
+              "flex w-full items-center justify-between rounded-[12px] px-2.5 py-1.5 text-xs font-medium text-charja-white/60 transition-colors hover:bg-charja-white/10 hover:text-charja-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-charja-teal",
+              isCompact && "justify-center px-0"
+            )}
+          >
+            {!isCompact && <span>Workspace tools</span>}
+            {moreOpen ? (
+              <ChevronDown className="h-3.5 w-3.5" />
+            ) : (
+              <ChevronRight className="h-3.5 w-3.5" />
+            )}
+          </button>
+
+          {moreOpen && (
+            <div className={cn("mt-1 space-y-1", !isCompact && "pl-0.5")}>
+              {SECONDARY_NAV.map((item) => {
+                const Icon = item.icon;
+                const isActive = pathname.startsWith(item.href);
+                return (
+                  <Link
+                    key={item.label}
+                    href={item.href}
+                    onClick={onCloseMobile}
+                    title={item.label}
+                    aria-current={isActive ? "page" : undefined}
+                    className={cn(
+                      "group flex items-center gap-2.5 rounded-[15px] p-1 text-[13px] font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-charja-teal",
+                      isActive
+                        ? "bg-charja-white/10 text-charja-white"
+                        : "text-charja-white/75 hover:bg-charja-white/10 hover:text-charja-white",
+                      isCompact && "justify-center p-0"
+                    )}
+                  >
+                    {renderTileButton(Icon, isActive)}
+                    {!isCompact && <span className="truncate">{item.label}</span>}
+                  </Link>
+                );
+              })}
+            </div>
+          )}
+        </div>
+
         {/* Collapsible Recent Conversations */}
         {!isCompact && (
-          <div className="pt-2">
+          <div className="pt-1">
             <button
               type="button"
               onClick={() => setRecentOpen((v) => !v)}
-              className="flex w-full items-center justify-between rounded-[10px] px-3 py-1.5 text-xs font-medium text-charja-white/60 transition-colors hover:bg-charja-white/10 hover:text-charja-white"
+              aria-expanded={recentOpen}
+              className="flex w-full items-center justify-between rounded-[12px] px-2.5 py-1.5 text-xs font-medium text-charja-white/60 transition-colors hover:bg-charja-white/10 hover:text-charja-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-charja-teal"
             >
               <span>Recent</span>
               {recentOpen ? (
@@ -225,59 +305,12 @@ export function FloatingSidebar({
                     key={chat.label}
                     href={chat.href}
                     onClick={onCloseMobile}
-                    className="flex items-center gap-2.5 rounded-[10px] px-3 py-1.5 text-[12px] text-charja-white/70 transition-colors hover:bg-charja-white/10 hover:text-charja-white"
+                    className="flex items-center gap-2.5 rounded-[10px] px-2.5 py-1.5 text-[12px] text-charja-white/70 transition-colors hover:bg-charja-white/10 hover:text-charja-white"
                   >
                     <MessageSquare className="h-3.5 w-3.5 shrink-0" />
                     <span className="truncate">{chat.label}</span>
                   </Link>
                 ))}
-              </div>
-            )}
-          </div>
-        )}
-
-        {/* Collapsible Secondary Tools */}
-        {!isCompact && (
-          <div className="pt-1">
-            <button
-              type="button"
-              onClick={() => setMoreOpen((v) => !v)}
-              className="flex w-full items-center justify-between rounded-[10px] px-3 py-1.5 text-xs font-medium text-charja-white/60 transition-colors hover:bg-charja-white/10 hover:text-charja-white"
-            >
-              <span>Workspace tools</span>
-              {moreOpen ? (
-                <ChevronDown className="h-3.5 w-3.5" />
-              ) : (
-                <ChevronRight className="h-3.5 w-3.5" />
-              )}
-            </button>
-            {moreOpen && (
-              <div className="mt-0.5 space-y-0.5 pl-1">
-                {SECONDARY_NAV.map((item) => {
-                  const Icon = item.icon;
-                  const isActive = pathname.startsWith(item.href);
-                  return (
-                    <Link
-                      key={item.label}
-                      href={item.href}
-                      onClick={onCloseMobile}
-                      className={cn(
-                        "flex items-center gap-2.5 rounded-[10px] border px-3 py-1.5 text-[13px] font-medium transition-colors",
-                        isActive
-                          ? "border-charja-teal/40 bg-charja-teal/20 text-charja-white"
-                          : "border-transparent text-charja-white/70 hover:bg-charja-white/10 hover:text-charja-white"
-                      )}
-                    >
-                      <Icon
-                        className={cn(
-                          "h-4 w-4 shrink-0",
-                          isActive ? "text-charja-teal" : "text-charja-white/60"
-                        )}
-                      />
-                      <span className="truncate">{item.label}</span>
-                    </Link>
-                  );
-                })}
               </div>
             )}
           </div>
@@ -289,14 +322,15 @@ export function FloatingSidebar({
         <button
           type="button"
           onClick={() => setProfileOpen((v) => !v)}
-          title="Account & Settings"
+          aria-expanded={profileOpen}
+          title="Account & Appearance"
           className={cn(
-            "flex w-full items-center justify-between rounded-[10px] px-2 py-1.5 text-left transition-colors hover:bg-charja-white/10",
+            "flex w-full items-center justify-between rounded-[14px] px-1.5 py-1.5 text-left transition-colors hover:bg-charja-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-charja-teal",
             isCompact && "justify-center px-0"
           )}
         >
           <div className="flex items-center gap-2.5 overflow-hidden">
-            <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-charja-teal/40 bg-charja-teal/25 text-[11px] font-semibold text-charja-white">
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[11px] border border-charja-teal/45 bg-charja-teal/25 text-[11px] font-semibold text-charja-white">
               AP
             </div>
             {!isCompact && (
@@ -310,7 +344,7 @@ export function FloatingSidebar({
         </button>
 
         {profileOpen && (
-          <div className="liquid-glass-dark absolute bottom-full left-0 right-0 z-30 mb-2 min-w-[200px] rounded-[14px] p-1.5">
+          <div className="liquid-glass-dark absolute bottom-full left-0 z-30 mb-2 w-[224px] rounded-[18px] p-2">
             <Link
               href="/teams"
               onClick={() => {
@@ -355,11 +389,25 @@ export function FloatingSidebar({
               <Code2 className="h-3.5 w-3.5" />
               Design System (Dev)
             </Link>
-            <div className="my-1 h-px bg-charja-white/15" />
-            <div className="flex items-center gap-2 px-2.5 py-1.5 text-[11px] text-charja-white/55">
-              <LogOut className="h-3 w-3" />
-              Supabase Auth (Phase 2)
+            <div className="my-1.5 h-px bg-charja-white/15" />
+            <div className="px-2 py-1">
+              <p className="mb-1.5 text-[10px] font-semibold uppercase tracking-wider text-charja-white/55">
+                Appearance
+              </p>
+              <ThemePreferenceControl />
             </div>
+            <div className="my-1.5 h-px bg-charja-white/15" />
+            <Link
+              href="/login"
+              onClick={() => {
+                setProfileOpen(false);
+                onCloseMobile();
+              }}
+              className="flex items-center gap-2 rounded-[10px] px-2.5 py-1.5 text-[11px] text-charja-white/65 hover:bg-charja-white/10 hover:text-charja-white"
+            >
+              <LogOut className="h-3 w-3" />
+              Account & Sign In
+            </Link>
           </div>
         )}
       </div>
@@ -368,15 +416,43 @@ export function FloatingSidebar({
 
   return (
     <>
+      {/* Desktop Floating Liquid Glass Dock */}
       <aside
         className={cn(
           "hidden transition-all duration-200 lg:fixed lg:inset-y-3 lg:left-3 lg:z-30 lg:block",
-          collapsed ? "lg:w-[68px]" : "lg:w-[248px]"
+          collapsed ? "lg:w-[76px]" : "lg:w-[248px]"
         )}
       >
         {renderSidebarContent(collapsed)}
       </aside>
 
+      {/* Mobile Floating Bottom Glass Dock */}
+      <nav
+        aria-label="Mobile quick dock"
+        className="liquid-glass-dark fixed bottom-3 left-3 right-3 z-30 flex items-center justify-around rounded-[22px] px-2 py-1.5 lg:hidden"
+      >
+        {PRIMARY_NAV.slice(0, 4).map((item) => {
+          const Icon = item.icon;
+          const isActive =
+            item.href === "/"
+              ? pathname === "/" || pathname === "/ai"
+              : pathname.startsWith(item.href);
+          return (
+            <Link
+              key={item.label}
+              href={item.href}
+              title={item.label}
+              aria-label={item.label}
+              aria-current={isActive ? "page" : undefined}
+              className="group flex items-center justify-center rounded-[13px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-charja-teal"
+            >
+              {renderTileButton(Icon, isActive)}
+            </Link>
+          );
+        })}
+      </nav>
+
+      {/* Mobile / Tablet Slide-In Floating Dock */}
       {mobileOpen && (
         <div className="fixed inset-0 z-40 lg:hidden">
           <div
