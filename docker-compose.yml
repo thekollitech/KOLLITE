@@ -1,0 +1,29 @@
+services:
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "${KOLLITE_REDIS_PORT:-6380}:6379"
+    volumes:
+      - kollite_redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    restart: unless-stopped
+
+  cloud-computer:
+    build: ./docker/cloud-computer
+    ports:
+      - "6080:6080" # noVNC live desktop stream
+      - "7070:7070" # xdotool control API
+    environment:
+      - DISPLAY=:99
+    mem_limit: 512m
+    cpus: "1.0"
+    pids_limit: 128
+    restart: unless-stopped
+
+volumes:
+  kollite_redis_data:
