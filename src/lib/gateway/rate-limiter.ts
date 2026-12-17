@@ -1,4 +1,5 @@
-import IORedis from "ioredis";
+import type IORedisType from "ioredis";
+import { HostedBackendError, dispatchToHostedBackend } from "../backend/internal-client.ts";
 
 export class RateLimitError extends Error {
   readonly statusCode: number;
@@ -45,16 +46,23 @@ end
 return {1, nextVal}
 `;
 
-let rlRedis: IORedis | null = null;
+let rlRedis: IORedisType | null = null;
 let rlRedisUrl: string | null = null;
 
-function getRateLimitRedis(): IORedis | null {
+function isHostedBackendRateLimitBridgeEnabled(): boolean {
+  return Boolean(
+    process.env.KOLLITE_BACKEND_URL?.trim() && process.env.KOLLITE_BACKEND_HMAC_SECRET?.trim()
+  );
+}
+
+async function getRateLimitRedis(): Promise<IORedisType | null> {
   const url = process.env.REDIS_URL?.trim();
   if (!url) return null;
   if (rlRedis && rlRedisUrl === url) return rlRedis;
   if (rlRedis) {
     rlRedis.disconnect();
   }
+  const { default: IORedis } = await import("ioredis");
   rlRedisUrl = url;
   rlRedis = new IORedis(url, {
     maxRetriesPerRequest: 1,
@@ -74,7 +82,7 @@ export async function closeRateLimiterRedis(): Promise<void> {
   }
 }
 
-// Local dev fallback only when REDIS_URL is unset
+// Local dev fallback only when neither KOLLITE_BACKEND_URL nor REDIS_URL is set
 const devRateWindow = new Map<string, number[]>();
 const devBudgetMap = new Map<string, number>();
 
@@ -83,13 +91,65 @@ export function resetDevRateLimits(): void {
   devBudgetMap.clear();
 }
 
+function mapBackendRateError(err: unknown): RateLimitError {
+  if (err instanceof RateLimitError) return err;
+  if (err instanceof HostedBackendError) {
+    let code = err.statusCode === 429 ? "rate_limit_exceeded" : "rate_limiter_unavailable";
+    let retryAfterSeconds = err.statusCode === 429 ? 60 : 10;
+    let message = err.message;
+    try {
+      const jsonStart = err.message.indexOf("{");
+      if (jsonStart >= 0) {
+        const parsed = JSON.parse(err.message.slice(jsonStart)) as {
+          code?: string;
+          retryAfterSeconds?: number;
+          error?: string;
+        };
+        if (parsed.code) code = parsed.code;
+        if (parsed.retryAfterSeconds) retryAfterSeconds = parsed.retryAfterSeconds;
+        if (parsed.error) message = parsed.error;
+      }
+    } catch {
+      // Keep original error metadata
+    }
+    return new RateLimitError(message, {
+      statusCode: err.statusCode >= 400 ? err.statusCode : 503,
+      code,
+      retryAfterSeconds,
+      retryable: err.statusCode === 429 || err.statusCode >= 500
+    });
+  }
+  return new RateLimitError(
+    "Distributed rate limiter unavailable (backend outage). Request blocked safely.",
+    { statusCode: 503, code: "rate_limiter_unavailable", retryAfterSeconds: 10, retryable: true }
+  );
+}
+
 export async function checkAndConsumeRateLimit(params: {
   userId: string;
   workspaceId: string;
   maxUserPerMin: number;
   maxWorkspacePerMin: number;
 }): Promise<void> {
-  const redis = getRateLimitRedis();
+  // Cloudflare Workers / remote edge path: call Hosted Backend over HMAC-authenticated HTTP
+  if (isHostedBackendRateLimitBridgeEnabled()) {
+    try {
+      await dispatchToHostedBackend({
+        tenant: { userId: params.userId, workspaceId: params.workspaceId },
+        path: "/internal/ratelimit/consume",
+        payload: {
+          maxUserPerMin: params.maxUserPerMin,
+          maxWorkspacePerMin: params.maxWorkspacePerMin
+        },
+        timeoutMs: 3000
+      });
+      return;
+    } catch (err) {
+      throw mapBackendRateError(err);
+    }
+  }
+
+  const redis = await getRateLimitRedis();
   if (!redis) {
     const now = Date.now();
     const cutoff = now - 60_000;
@@ -149,17 +209,37 @@ export async function checkAndConsumeRateLimit(params: {
 
 export async function reserveBudgetOrThrow(params: {
   workspaceId: string;
+  userId?: string;
   taskId?: string;
   estimatedReserveUsd: number;
   dailyWorkspaceBudgetUsd: number;
   maxTaskBudgetUsd: number;
 }): Promise<void> {
+  if (isHostedBackendRateLimitBridgeEnabled()) {
+    try {
+      await dispatchToHostedBackend({
+        tenant: { userId: params.userId ?? "system", workspaceId: params.workspaceId },
+        path: "/internal/ratelimit/budget-reserve",
+        payload: {
+          taskId: params.taskId,
+          estimatedReserveUsd: params.estimatedReserveUsd,
+          dailyWorkspaceBudgetUsd: params.dailyWorkspaceBudgetUsd,
+          maxTaskBudgetUsd: params.maxTaskBudgetUsd
+        },
+        timeoutMs: 3000
+      });
+      return;
+    } catch (err) {
+      throw mapBackendRateError(err);
+    }
+  }
+
   const microReserve = Math.max(1, Math.round(params.estimatedReserveUsd * 1_000_000));
   const wsLimitMicro = Math.round(params.dailyWorkspaceBudgetUsd * 1_000_000);
   const taskLimitMicro = Math.round(params.maxTaskBudgetUsd * 1_000_000);
   const today = new Date().toISOString().slice(0, 10);
 
-  const redis = getRateLimitRedis();
+  const redis = await getRateLimitRedis();
   if (!redis) {
     const wsKey = `ws:${params.workspaceId}:${today}`;
     const curWs = devBudgetMap.get(wsKey) ?? 0;
@@ -229,14 +309,29 @@ export async function reserveBudgetOrThrow(params: {
 
 export async function reconcileBudgetDelta(params: {
   workspaceId: string;
+  userId?: string;
   taskId?: string;
   reservedUsd: number;
   actualUsd: number;
 }): Promise<void> {
+  if (isHostedBackendRateLimitBridgeEnabled()) {
+    await dispatchToHostedBackend({
+      tenant: { userId: params.userId ?? "system", workspaceId: params.workspaceId },
+      path: "/internal/ratelimit/budget-reconcile",
+      payload: {
+        taskId: params.taskId,
+        reservedUsd: params.reservedUsd,
+        actualUsd: params.actualUsd
+      },
+      timeoutMs: 2500
+    }).catch(() => {});
+    return;
+  }
+
   const deltaMicro = Math.round((params.actualUsd - params.reservedUsd) * 1_000_000);
   if (deltaMicro === 0) return;
   const today = new Date().toISOString().slice(0, 10);
-  const redis = getRateLimitRedis();
+  const redis = await getRateLimitRedis();
   if (!redis) return;
   try {
     if (redis.status === "wait") await redis.connect();

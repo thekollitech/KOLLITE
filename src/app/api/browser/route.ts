@@ -39,6 +39,19 @@ export async function GET() {
 
 export async function POST(req: Request) {
   try {
+    if (
+      typeof (globalThis as { WebSocketPair?: unknown }).WebSocketPair !== "undefined" &&
+      !process.env.KOLLITE_BACKEND_URL
+    ) {
+      return NextResponse.json(
+        {
+          error:
+            "Isolated Playwright browser service is not connected (Hosted Persistent Backend not yet provisioned).",
+          code: "hosted_backend_unavailable"
+        },
+        { status: 503 }
+      );
+    }
     const auth = await requireAuthenticatedSession(["owner", "editor"]);
     const body = await req.json();
     const parsed = browserReqSchema.safeParse(body);

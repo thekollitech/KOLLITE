@@ -80,6 +80,21 @@ export async function POST(req: Request) {
     }
     const d = parsed.data;
 
+    if (
+      d.target === "cloud_computer" &&
+      typeof (globalThis as { WebSocketPair?: unknown }).WebSocketPair !== "undefined" &&
+      !process.env.KOLLITE_BACKEND_URL
+    ) {
+      return NextResponse.json(
+        {
+          error:
+            "Spirit Cloud Computer container runtime is not connected (Hosted Persistent Backend not yet provisioned).",
+          code: "hosted_backend_unavailable"
+        },
+        { status: 503 }
+      );
+    }
+
     if (!auth.isDevFallback) {
       if (d.op === "start") {
         const target = d.target ?? "browser";

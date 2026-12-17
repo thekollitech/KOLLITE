@@ -4,6 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
+import { AnimatePresence, motion } from "framer-motion";
 import {
   Bot,
   CheckSquare,
@@ -73,6 +74,7 @@ export function FloatingSidebar({
   const [moreOpen, setMoreOpen] = React.useState(false);
   const [recentOpen, setRecentOpen] = React.useState(false);
   const [profileOpen, setProfileOpen] = React.useState(false);
+  const [hoveredDockTip, setHoveredDockTip] = React.useState<{ label: string; top: number } | null>(null);
 
   const isSecondaryActive = SECONDARY_NAV.some((item) => pathname.startsWith(item.href));
 
@@ -101,18 +103,24 @@ export function FloatingSidebar({
     isActive: boolean,
     accentPrimary = false
   ) => (
-    <span
+    <motion.span
+      whileHover={{ scale: 1.12, y: -1 }}
+      whileTap={{ scale: 0.94 }}
+      transition={{ type: "spring", stiffness: 460, damping: 24 }}
       className={cn(
-        "flex h-9 w-9 shrink-0 items-center justify-center rounded-[13px] border transition-all duration-200",
+        "relative flex h-9 w-9 shrink-0 items-center justify-center rounded-[14px] border transition-colors duration-200",
         accentPrimary
-          ? "border-charja-teal/60 bg-charja-teal text-white shadow-[0_6px_18px_rgba(13,148,136,0.42)]"
+          ? "border-charja-teal/70 bg-charja-teal text-white shadow-[inset_0_1px_1px_rgba(255,255,255,0.45),0_8px_20px_rgba(13,148,136,0.44)]"
           : isActive
-          ? "border-charja-teal/60 bg-charja-teal text-white shadow-[0_6px_18px_rgba(13,148,136,0.38)]"
-          : "border-charja-white/15 bg-charja-white/10 text-charja-white/80 group-hover:scale-105 group-hover:border-charja-teal/40 group-hover:bg-charja-white/15 group-hover:text-charja-white"
+          ? "border-charja-teal/70 bg-charja-teal text-white shadow-[inset_0_1px_1px_rgba(255,255,255,0.45),0_8px_20px_rgba(13,148,136,0.38)]"
+          : "border-charja-white/20 bg-charja-white/10 text-charja-white/85 shadow-[inset_0_1px_0_rgba(255,255,255,0.28)] group-hover:border-charja-teal/45 group-hover:bg-charja-white/15 group-hover:text-charja-white"
       )}
     >
       <Icon className="h-4 w-4" />
-    </span>
+      {isActive && !accentPrimary && (
+        <span className="absolute -bottom-1 h-1 w-1 rounded-full bg-charja-teal shadow-[0_0_6px_#0D9488]" />
+      )}
+    </motion.span>
   );
 
   const renderSidebarContent = (isCompact: boolean) => (
@@ -205,7 +213,7 @@ export function FloatingSidebar({
       <div className="my-2.5 h-px bg-charja-white/15" />
 
       {/* Main Dock Navigation */}
-      <nav aria-label="Main navigation" className="flex-1 space-y-1 overflow-y-auto pr-0.5">
+      <nav aria-label="Main navigation" className="flex-1 space-y-1 overflow-y-auto overflow-x-hidden pr-0.5">
         {PRIMARY_NAV.map((item) => {
           const Icon = item.icon;
           const isActive =
@@ -217,16 +225,35 @@ export function FloatingSidebar({
               key={item.label}
               href={item.href}
               onClick={onCloseMobile}
+              onMouseEnter={(e) => {
+                if (isCompact) {
+                  setHoveredDockTip({ label: item.label, top: e.currentTarget.getBoundingClientRect().top });
+                }
+              }}
+              onMouseLeave={() => setHoveredDockTip(null)}
+              onFocus={(e) => {
+                if (isCompact) {
+                  setHoveredDockTip({ label: item.label, top: e.currentTarget.getBoundingClientRect().top });
+                }
+              }}
+              onBlur={() => setHoveredDockTip(null)}
               title={item.tooltip}
               aria-current={isActive ? "page" : undefined}
               className={cn(
-                "group relative flex items-center gap-2.5 rounded-[15px] p-1 text-[13px] font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-charja-teal",
+                "group relative flex items-center gap-2.5 rounded-[16px] p-1 text-[13px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-charja-teal",
                 isActive
-                  ? "bg-charja-white/10 text-charja-white"
+                  ? "text-charja-white"
                   : "text-charja-white/75 hover:bg-charja-white/10 hover:text-charja-white",
                 isCompact && "justify-center p-0"
               )}
             >
+              {isActive && !isCompact && (
+                <motion.span
+                  layoutId="kollite-dock-active-pill"
+                  transition={{ type: "spring", stiffness: 420, damping: 32 }}
+                  className="liquid-glass-dock-pill absolute inset-0 -z-10 rounded-[16px]"
+                />
+              )}
               {renderTileButton(Icon, isActive)}
               {!isCompact && <span className="truncate">{item.label}</span>}
             </Link>
@@ -253,33 +280,54 @@ export function FloatingSidebar({
             )}
           </button>
 
-          {moreOpen && (
-            <div className={cn("mt-1 space-y-1", !isCompact && "pl-0.5")}>
-              {SECONDARY_NAV.map((item) => {
-                const Icon = item.icon;
-                const isActive = pathname.startsWith(item.href);
-                return (
-                  <Link
-                    key={item.label}
-                    href={item.href}
-                    onClick={onCloseMobile}
-                    title={item.tooltip}
-                    aria-current={isActive ? "page" : undefined}
-                    className={cn(
-                      "group flex items-center gap-2.5 rounded-[15px] p-1 text-[13px] font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-charja-teal",
-                      isActive
-                        ? "bg-charja-white/10 text-charja-white"
-                        : "text-charja-white/75 hover:bg-charja-white/10 hover:text-charja-white",
-                      isCompact && "justify-center p-0"
-                    )}
-                  >
-                    {renderTileButton(Icon, isActive)}
-                    {!isCompact && <span className="truncate">{item.label}</span>}
-                  </Link>
-                );
-              })}
-            </div>
-          )}
+          <AnimatePresence initial={false}>
+            {moreOpen && (
+              <motion.div
+                initial={{ opacity: 0, height: 0 }}
+                animate={{ opacity: 1, height: "auto" }}
+                exit={{ opacity: 0, height: 0 }}
+                transition={{ duration: 0.2, ease: "easeOut" }}
+                className={cn("mt-1 space-y-1 overflow-hidden", !isCompact && "pl-0.5")}
+              >
+                {SECONDARY_NAV.map((item) => {
+                  const Icon = item.icon;
+                  const isActive = pathname.startsWith(item.href);
+                  return (
+                    <Link
+                      key={item.label}
+                      href={item.href}
+                      onClick={onCloseMobile}
+                      onMouseEnter={(e) => {
+                        if (isCompact) {
+                          setHoveredDockTip({ label: item.label, top: e.currentTarget.getBoundingClientRect().top });
+                        }
+                      }}
+                      onMouseLeave={() => setHoveredDockTip(null)}
+                      title={item.tooltip}
+                      aria-current={isActive ? "page" : undefined}
+                      className={cn(
+                        "group relative flex items-center gap-2.5 rounded-[16px] p-1 text-[13px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-charja-teal",
+                        isActive
+                          ? "text-charja-white"
+                          : "text-charja-white/75 hover:bg-charja-white/10 hover:text-charja-white",
+                        isCompact && "justify-center p-0"
+                      )}
+                    >
+                      {isActive && !isCompact && (
+                        <motion.span
+                          layoutId="kollite-dock-active-pill"
+                          transition={{ type: "spring", stiffness: 420, damping: 32 }}
+                          className="liquid-glass-dock-pill absolute inset-0 -z-10 rounded-[16px]"
+                        />
+                      )}
+                      {renderTileButton(Icon, isActive)}
+                      {!isCompact && <span className="truncate">{item.label}</span>}
+                    </Link>
+                  );
+                })}
+              </motion.div>
+            )}
+          </AnimatePresence>
         </div>
 
         {/* Collapsible Recent Conversations */}
@@ -425,6 +473,23 @@ export function FloatingSidebar({
       >
         {renderSidebarContent(collapsed)}
       </aside>
+
+      {/* Floating Glass Tooltip Pill for Collapsed Icon Dock */}
+      <AnimatePresence>
+        {collapsed && hoveredDockTip && (
+          <motion.div
+            key={hoveredDockTip.label}
+            initial={{ opacity: 0, x: -6, scale: 0.94 }}
+            animate={{ opacity: 1, x: 0, scale: 1 }}
+            exit={{ opacity: 0, x: -4, scale: 0.96 }}
+            transition={{ type: "spring", stiffness: 480, damping: 28 }}
+            style={{ top: hoveredDockTip.top + 4, left: 96 }}
+            className="liquid-glass-dark pointer-events-none fixed z-50 hidden whitespace-nowrap rounded-[12px] px-3 py-1.5 text-xs font-medium text-charja-white lg:block"
+          >
+            {hoveredDockTip.label}
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* Mobile Floating Bottom Glass Dock */}
       <nav
