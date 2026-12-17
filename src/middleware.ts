@@ -42,17 +42,12 @@ export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const authHeader = request.headers.get("authorization");
 
-  if (!user && !isPublicPath(pathname)) {
-    if (pathname.startsWith("/api/")) {
-      // Allow Bearer token API requests through to route handler validation
-      if (authHeader?.toLowerCase().startsWith("bearer ")) {
-        return response;
-      }
-      return NextResponse.json({ error: "Authentication required" }, { status: 401 });
+  if (!user && pathname.startsWith("/api/") && !isPublicPath(pathname)) {
+    // Allow Bearer token API requests through to route handler validation
+    if (authHeader?.toLowerCase().startsWith("bearer ")) {
+      return response;
     }
-    const loginUrl = new URL("/login", request.url);
-    loginUrl.searchParams.set("next", pathname);
-    return NextResponse.redirect(loginUrl);
+    return NextResponse.json({ error: "Authentication required" }, { status: 401 });
   }
 
   return response;
