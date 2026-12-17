@@ -44,7 +44,7 @@ export function OceanBackdrop() {
   React.useEffect(() => {
     const onPointerMove = (e: PointerEvent) => {
       const els = document.querySelectorAll<HTMLElement>(
-        ".liquid-glass-dark, .liquid-glass-composer"
+        ".liquid-glass, .liquid-glass-dark, .liquid-glass-composer"
       );
       els.forEach((el) => {
         const rect = el.getBoundingClientRect();

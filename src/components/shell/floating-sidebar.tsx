@@ -8,7 +8,6 @@ import { AnimatePresence, motion } from "framer-motion";
 import {
   Bot,
   CheckSquare,
-  ChevronRight,
   Code2,
   Cpu,
   Database,
@@ -16,16 +15,13 @@ import {
   GitBranch,
   Globe,
   Grid2x2,
-  LifeBuoy,
-  LogOut,
   Plug,
   Search,
-  Settings,
-  SlidersHorizontal,
   Sparkles,
   SquarePen,
   User
 } from "lucide-react";
+import { AccountMenu } from "@/components/shell/account-menu";
 import { cn } from "@/lib/utils";
 
 const PRIMARY_NAV = [
@@ -169,113 +165,13 @@ export function FloatingSidebar({
         )}
       </AnimatePresence>
 
-      {/* Profile Menu Popover above Dock */}
-      <AnimatePresence>
-        {profileOpen && (
-          <motion.div
-            initial={{ opacity: 0, y: 10, scale: 0.96 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 8, scale: 0.96 }}
-            transition={{ type: "spring", stiffness: 420, damping: 28 }}
-            className="liquid-glass-dark fixed bottom-20 left-1/2 z-40 w-[256px] -translate-x-1/2 rounded-[20px] p-2 sm:left-auto sm:right-6 sm:translate-x-0"
-          >
-            <Link
-              href={authUser ? "/control?tab=Account" : "/login"}
-              onClick={() => setProfileOpen(false)}
-              className="flex items-center justify-between gap-2.5 rounded-[12px] px-2.5 py-2 transition-colors hover:bg-charja-white/10"
-            >
-              <div className="flex min-w-0 items-center gap-2.5">
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-charja-teal/45 bg-charja-teal/25 text-xs font-semibold text-charja-white">
-                  {authUser ? authUser.email[0]?.toUpperCase() : <User className="h-4 w-4" />}
-                </span>
-                <div className="min-w-0">
-                  <p className="truncate text-xs font-semibold text-charja-white">
-                    {authUser ? authUser.email.split("@")[0] : "KOLLITE ID"}
-                  </p>
-                  <p className="text-[11px] text-charja-white/60">
-                    {authUser ? "Free" : "Sign in"}
-                  </p>
-                </div>
-              </div>
-              <ChevronRight className="h-3.5 w-3.5 shrink-0 text-charja-white/50" />
-            </Link>
-
-            <div className="my-1.5 h-px bg-charja-white/15" />
-
-            <Link
-              href="/control/plans"
-              onClick={() => setProfileOpen(false)}
-              className="flex items-center gap-2.5 rounded-[10px] px-2.5 py-2 text-xs font-medium text-charja-white/90 hover:bg-charja-white/10 hover:text-charja-white"
-            >
-              <Sparkles className="h-3.5 w-3.5 text-charja-teal" />
-              Upgrade plan
-            </Link>
-            <Link
-              href="/control?tab=Personalization"
-              onClick={() => setProfileOpen(false)}
-              className="flex items-center gap-2.5 rounded-[10px] px-2.5 py-2 text-xs font-medium text-charja-white/90 hover:bg-charja-white/10 hover:text-charja-white"
-            >
-              <SlidersHorizontal className="h-3.5 w-3.5 text-charja-white/75" />
-              Personalization
-            </Link>
-            <Link
-              href="/control?tab=Account"
-              onClick={() => setProfileOpen(false)}
-              className="flex items-center gap-2.5 rounded-[10px] px-2.5 py-2 text-xs font-medium text-charja-white/90 hover:bg-charja-white/10 hover:text-charja-white"
-            >
-              <User className="h-3.5 w-3.5 text-charja-white/75" />
-              Profile
-            </Link>
-            <Link
-              href="/control"
-              onClick={() => setProfileOpen(false)}
-              className="flex items-center gap-2.5 rounded-[10px] px-2.5 py-2 text-xs font-medium text-charja-white/90 hover:bg-charja-white/10 hover:text-charja-white"
-            >
-              <Settings className="h-3.5 w-3.5 text-charja-white/75" />
-              Settings
-            </Link>
-
-            <div className="my-1.5 h-px bg-charja-white/15" />
-
-            <Link
-              href="/control?tab=Safety%20%26%20wellbeing"
-              onClick={() => setProfileOpen(false)}
-              className="flex items-center justify-between gap-2.5 rounded-[10px] px-2.5 py-2 text-xs font-medium text-charja-white/90 hover:bg-charja-white/10 hover:text-charja-white"
-            >
-              <span className="flex items-center gap-2.5">
-                <LifeBuoy className="h-3.5 w-3.5 text-charja-white/75" />
-                Help
-              </span>
-              <ChevronRight className="h-3.5 w-3.5 text-charja-white/45" />
-            </Link>
-
-            {authUser ? (
-              <button
-                type="button"
-                onClick={async () => {
-                  setProfileOpen(false);
-                  await fetch("/api/auth/logout", { method: "POST" }).catch(() => {});
-                  setAuthUser(null);
-                  router.push("/login");
-                }}
-                className="flex w-full items-center gap-2.5 rounded-[10px] px-2.5 py-2 text-left text-xs font-medium text-charja-white/90 hover:bg-charja-white/10 hover:text-charja-white"
-              >
-                <LogOut className="h-3.5 w-3.5 text-charja-white/75" />
-                Log out
-              </button>
-            ) : (
-              <Link
-                href="/login"
-                onClick={() => setProfileOpen(false)}
-                className="flex items-center gap-2.5 rounded-[10px] px-2.5 py-2 text-xs font-medium text-charja-white/90 hover:bg-charja-white/10 hover:text-charja-white"
-              >
-                <LogOut className="h-3.5 w-3.5 text-charja-white/75" />
-                Sign in
-              </Link>
-            )}
-          </motion.div>
-        )}
-      </AnimatePresence>
+      {/* Account & Profile Menu Popover above Dock */}
+      <AccountMenu
+        open={profileOpen}
+        onClose={() => setProfileOpen(false)}
+        authUser={authUser}
+        onLoggedOut={() => setAuthUser(null)}
+      />
 
       {/* Unified Horizontal Floating Bottom Navigation Dock */}
       <nav

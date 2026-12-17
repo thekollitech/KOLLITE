@@ -101,7 +101,7 @@ export function AppShell({ supabaseConfigured, children }: AppShellProps) {
                 <SquarePen className="h-3.5 w-3.5 text-charja-teal" />
               </Link>
               <Link
-                href="/control?tab=Account"
+                href="/control?tab=Profile"
                 aria-label="Profile"
                 title={supabaseConfigured ? "Profile & Settings" : "Profile"}
                 className="flex h-8 w-8 items-center justify-center rounded-full border border-charja-teal/45 bg-charja-teal/25 text-charja-white backdrop-blur-md transition-colors hover:bg-charja-teal/35"
