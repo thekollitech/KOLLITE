@@ -22,10 +22,12 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Supabase auth not configured" }, { status: 503 });
     }
 
+    const origin = new URL(req.url).origin;
     const { data, error } = await supabase.auth.signUp({
       email: parsed.data.email,
       password: parsed.data.password,
       options: {
+        emailRedirectTo: `${origin}/auth/callback`,
         data: parsed.data.fullName ? { full_name: parsed.data.fullName } : undefined
       }
     });

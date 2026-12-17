@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { Monitor, PanelRight, Pause, Play, ShieldAlert, Square } from "lucide-react";
+import { SpiritMascot } from "@/components/mascots/mascot-provider";
 import { Button } from "@/components/ui/button";
 import { GlassDialog } from "@/components/ui/dialog";
 import { StatusIndicator } from "@/components/ui/status-badge";
@@ -132,6 +133,7 @@ export function ComputerView() {
     <div className="mx-auto max-w-5xl space-y-4 py-2">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2.5">
+          <SpiritMascot size={36} className="h-9 w-9 shrink-0 object-contain" />
           <h1 className="text-xl font-semibold text-charja-white">Computer</h1>
           <StatusIndicator label="SPIRIT" tone="teal" />
           <StatusIndicator

@@ -27,7 +27,14 @@ export async function POST(req: Request) {
     });
 
     if (error || !data.user || !data.session) {
-      return NextResponse.json({ error: error?.message ?? "Invalid credentials" }, { status: 401 });
+      const msg = error?.message ?? "Invalid credentials";
+      if (msg.toLowerCase().includes("email not confirmed")) {
+        return NextResponse.json(
+          { error: "Please verify your KOLLITE ID email before signing in.", code: "email_not_verified" },
+          { status: 403 }
+        );
+      }
+      return NextResponse.json({ error: msg }, { status: 401 });
     }
 
     const ws = await ensureUserWorkspace(supabase, data.user.id);

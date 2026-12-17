@@ -2,14 +2,18 @@
 
 import * as React from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
+import { MascotPersonalizationPanel } from "@/components/mascots/mascot-personalization";
 import { GlassCard } from "@/components/ui/glass-panel";
 import { StatusIndicator } from "@/components/ui/status-badge";
 import { cn } from "@/lib/utils";
 
-const TABS = ["Approval policies", "Usage", "Audit log", "Data"] as const;
+const TABS = ["Approval policies", "Appearance", "Usage", "Audit log", "Data"] as const;
 
 export function ControlView() {
-  const [tab, setTab] = React.useState<(typeof TABS)[number]>("Approval policies");
+  const searchParams = useSearchParams();
+  const initialTab = searchParams.get("tab") === "Appearance" ? "Appearance" : "Approval policies";
+  const [tab, setTab] = React.useState<(typeof TABS)[number]>(initialTab);
 
   return (
     <div className="mx-auto max-w-4xl space-y-5 py-2">
@@ -45,6 +49,8 @@ export function ControlView() {
           </button>
         ))}
       </div>
+
+      {tab === "Appearance" && <MascotPersonalizationPanel />}
 
       {tab === "Approval policies" && (
         <GlassCard className="divide-y divide-charja-divider rounded-[18px] p-0">

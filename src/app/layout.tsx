@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import { AppShell } from "@/components/shell/app-shell";
+import { MascotProvider } from "@/components/mascots/mascot-provider";
 import { ThemeProvider } from "@/components/theme/theme-provider";
 import { getPublicEnv } from "@/lib/env";
 import "./globals.css";
@@ -32,7 +33,9 @@ export default function RootLayout({
       </head>
       <body className="font-sans antialiased transition-colors duration-200">
         <ThemeProvider>
-          <AppShell supabaseConfigured={isSupabaseConfigured}>{children}</AppShell>
+          <MascotProvider>
+            <AppShell supabaseConfigured={isSupabaseConfigured}>{children}</AppShell>
+          </MascotProvider>
         </ThemeProvider>
       </body>
     </html>

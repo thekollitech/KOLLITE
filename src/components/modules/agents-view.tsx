@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { Plus, Search } from "lucide-react";
+import { BeansMascot } from "@/components/mascots/mascot-provider";
 import { Button } from "@/components/ui/button";
 import { GlassDialog } from "@/components/ui/dialog";
 import { GlassCard } from "@/components/ui/glass-panel";
@@ -79,14 +80,17 @@ export function AgentsView() {
   return (
     <div className="mx-auto max-w-4xl space-y-5 py-2">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <div className="flex items-center gap-2.5">
-            <h1 className="text-2xl font-semibold tracking-tight text-charja-white">Agents</h1>
-            <StatusIndicator label="BEANS" tone="teal" />
+        <div className="flex items-center gap-3">
+          <BeansMascot size={44} className="h-11 w-11 shrink-0 object-contain" />
+          <div>
+            <div className="flex items-center gap-2.5">
+              <h1 className="text-2xl font-semibold tracking-tight text-charja-white">Agents</h1>
+              <StatusIndicator label="BEANS" tone="teal" />
+            </div>
+            <p className="mt-0.5 text-sm text-charja-white/75">
+              Beans — persistent, always-on KOLLITE assistants you can invoke in chat or workflows.
+            </p>
           </div>
-          <p className="mt-0.5 text-sm text-charja-white/75">
-            Beans — persistent, always-on KOLLITE assistants you can invoke in chat or workflows.
-          </p>
         </div>
         <Button variant="primary" size="sm" onClick={() => setCreateOpen(true)}>
           <Plus className="h-3.5 w-3.5" />

@@ -7,6 +7,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { Menu, SquarePen } from "lucide-react";
 import { motion } from "framer-motion";
 import { FloatingSidebar } from "@/components/shell/floating-sidebar";
+import { SpiritCompanion } from "@/components/mascots/spirit-companion";
 import { ThemeToggleButton } from "@/components/theme/theme-switcher";
 import { GlassDialog } from "@/components/ui/dialog";
 import { CHARJA_NAV_ITEMS } from "@/config/navigation";
@@ -71,30 +72,17 @@ export function AppShell({ supabaseConfigured, children }: AppShellProps) {
         onOpenSearch={() => setCmdOpen(true)}
       />
 
-      <div
-        className={cn(
-          "pb-20 transition-all duration-200 lg:pb-0",
-          collapsed ? "lg:pl-[92px]" : "lg:pl-[264px]"
-        )}
-      >
+      <div className="pb-28 transition-all duration-200">
         {/* Minimal Top Bar */}
         <header className="sticky top-0 z-20 px-4 pt-3 sm:px-6 lg:px-8">
           <div className="mx-auto flex h-11 max-w-6xl items-center justify-between">
             <div className="flex items-center gap-2.5">
-              <button
-                type="button"
-                onClick={() => setMobileOpen(true)}
-                aria-label="Open navigation"
-                className="rounded-[10px] border border-charja-white/20 bg-charja-white/10 p-1.5 text-charja-white backdrop-blur-md lg:hidden"
-              >
-                <Menu className="h-4 w-4" />
-              </button>
-              <Link href="/" className="flex items-center gap-2 lg:hidden">
+              <Link href="/" className="flex items-center gap-2">
                 <Image
                   src="/images/kollite-logo.png"
                   alt="KOLLITE"
-                  width={20}
-                  height={20}
+                  width={22}
+                  height={22}
                   className="h-5 w-5 object-contain"
                 />
               </Link>
@@ -131,6 +119,9 @@ export function AppShell({ supabaseConfigured, children }: AppShellProps) {
           {children}
         </motion.main>
       </div>
+
+      {/* Persistent Spirit Desktop Companion */}
+      <SpiritCompanion />
 
       {/* Quick Search (⌘K) */}
       <GlassDialog
