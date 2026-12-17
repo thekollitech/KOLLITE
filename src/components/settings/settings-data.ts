@@ -124,7 +124,7 @@ export const SETTINGS_CATEGORIES: SettingsCategoryMeta[] = [
       {
         id: "Appearance",
         label: "Appearance",
-        subtitle: "Light, Dark, System themes and Beans & Spirit colors",
+        subtitle: "Ocean Liquid Glass theme and Beans & Spirit colors",
         icon: Sun
       },
       {

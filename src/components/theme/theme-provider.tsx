@@ -2,8 +2,8 @@
 
 import * as React from "react";
 
-export type ThemePreference = "light" | "dark" | "system";
-export type ResolvedTheme = "light" | "dark";
+export type ThemePreference = "light";
+export type ResolvedTheme = "light";
 
 const STORAGE_KEY = "kollite-theme";
 
@@ -15,66 +15,38 @@ interface ThemeContextValue {
 }
 
 const ThemeContext = React.createContext<ThemeContextValue>({
-  preference: "dark",
-  resolvedTheme: "dark",
+  preference: "light",
+  resolvedTheme: "light",
   setTheme: () => {},
   toggleTheme: () => {}
 });
 
-function getSystemTheme(): ResolvedTheme {
-  if (typeof window === "undefined") return "dark";
-  return window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
-}
-
-function applyThemeToDocument(resolved: ResolvedTheme) {
+function applyLightTheme() {
   if (typeof document === "undefined") return;
   const root = document.documentElement;
-  root.classList.toggle("light", resolved === "light");
-  root.classList.toggle("dark", resolved === "dark");
-  root.dataset.theme = resolved;
+  root.classList.add("light");
+  root.classList.remove("dark");
+  root.dataset.theme = "light";
+  try {
+    window.localStorage.setItem(STORAGE_KEY, "light");
+  } catch {
+    // Ignore storage errors
+  }
 }
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const [preference, setPreference] = React.useState<ThemePreference>("dark");
-  const [resolvedTheme, setResolvedTheme] = React.useState<ResolvedTheme>("dark");
-
   React.useEffect(() => {
-    const saved = window.localStorage.getItem(STORAGE_KEY) as ThemePreference | null;
-    const initialPref: ThemePreference =
-      saved === "light" || saved === "dark" || saved === "system" ? saved : "dark";
-    const resolved = initialPref === "system" ? getSystemTheme() : initialPref;
-    setPreference(initialPref);
-    setResolvedTheme(resolved);
-    applyThemeToDocument(resolved);
+    applyLightTheme();
   }, []);
 
-  React.useEffect(() => {
-    if (preference !== "system") return;
-    const mq = window.matchMedia("(prefers-color-scheme: light)");
-    const onChange = () => {
-      const next = mq.matches ? "light" : "dark";
-      setResolvedTheme(next);
-      applyThemeToDocument(next);
-    };
-    mq.addEventListener("change", onChange);
-    return () => mq.removeEventListener("change", onChange);
-  }, [preference]);
-
-  const setTheme = React.useCallback((pref: ThemePreference) => {
-    window.localStorage.setItem(STORAGE_KEY, pref);
-    const resolved = pref === "system" ? getSystemTheme() : pref;
-    setPreference(pref);
-    setResolvedTheme(resolved);
-    applyThemeToDocument(resolved);
-  }, []);
-
-  const toggleTheme = React.useCallback(() => {
-    setTheme(resolvedTheme === "dark" ? "light" : "dark");
-  }, [resolvedTheme, setTheme]);
-
-  const value = React.useMemo(
-    () => ({ preference, resolvedTheme, setTheme, toggleTheme }),
-    [preference, resolvedTheme, setTheme, toggleTheme]
+  const value = React.useMemo<ThemeContextValue>(
+    () => ({
+      preference: "light",
+      resolvedTheme: "light",
+      setTheme: () => applyLightTheme(),
+      toggleTheme: () => applyLightTheme()
+    }),
+    []
   );
 
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;

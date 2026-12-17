@@ -17,7 +17,7 @@ export const metadata: Metadata = {
   description: "AI workforce platform by THEKOLLI TECH."
 };
 
-const THEME_INIT_SCRIPT = `(function(){try{var k=localStorage.getItem('kollite-theme');var r=(k==='light'||k==='dark')?k:(k==='system'&&window.matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');var d=document.documentElement;d.classList.toggle('light',r==='light');d.classList.toggle('dark',r==='dark');d.dataset.theme=r;}catch(e){}})();`;
+const THEME_INIT_SCRIPT = `(function(){try{var d=document.documentElement;d.classList.add('light');d.classList.remove('dark');d.dataset.theme='light';localStorage.setItem('kollite-theme','light');}catch(e){}})();`;
 
 export default function RootLayout({
   children
@@ -27,7 +27,7 @@ export default function RootLayout({
   const { isSupabaseConfigured } = getPublicEnv();
 
   return (
-    <html lang="en" className={inter.variable} suppressHydrationWarning>
+    <html lang="en" className={`${inter.variable} light`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
       </head>

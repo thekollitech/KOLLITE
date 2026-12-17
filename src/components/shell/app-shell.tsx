@@ -9,7 +9,6 @@ import { motion } from "framer-motion";
 import { FloatingSidebar } from "@/components/shell/floating-sidebar";
 import { SpiritCompanion } from "@/components/mascots/spirit-companion";
 import { OceanBackdrop } from "@/components/theme/ocean-backdrop";
-import { ThemeToggleButton } from "@/components/theme/theme-switcher";
 import { GlassDialog } from "@/components/ui/dialog";
 import { CHARJA_NAV_ITEMS } from "@/config/navigation";
 import { cn } from "@/lib/utils";
@@ -92,7 +91,6 @@ export function AppShell({ supabaseConfigured, children }: AppShellProps) {
             </div>
 
             <div className="flex items-center gap-2">
-              <ThemeToggleButton />
               <Link
                 href="/?new=1"
                 aria-label="New Chat"

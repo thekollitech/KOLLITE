@@ -3,7 +3,6 @@
 import * as React from "react";
 import { RotateCcw } from "lucide-react";
 import { BeansMascot, SpiritMascot, useMascots } from "@/components/mascots/mascot-provider";
-import { ThemePreferenceControl } from "@/components/theme/theme-switcher";
 import { GlassCard } from "@/components/ui/glass-panel";
 import {
   BEANS_VARIANTS,
@@ -22,20 +21,6 @@ export function MascotPersonalizationPanel() {
 
   return (
     <div className="space-y-5">
-      <GlassCard className="rounded-[18px] p-5">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <p className="text-sm font-semibold text-charja-navy">Theme Preference</p>
-            <p className="mt-0.5 text-xs text-charja-slate">
-              Choose Light, Dark, or System appearance for KOLLITE.
-            </p>
-          </div>
-          <div className="w-60 rounded-[12px] bg-charja-navy p-1">
-            <ThemePreferenceControl />
-          </div>
-        </div>
-      </GlassCard>
-
       <div className="grid gap-5 lg:grid-cols-2">
         {/* Beans Customization */}
         <GlassCard className="rounded-[20px] p-5">
