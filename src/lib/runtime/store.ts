@@ -231,7 +231,15 @@ function buildSeedState(): StoreState {
 
 let inMemoryCache: StoreState | null = null;
 
+function isEdgeWorkerRuntime(): boolean {
+  return typeof (globalThis as { WebSocketPair?: unknown }).WebSocketPair !== "undefined";
+}
+
 export function readStore(customPath?: string): StoreState {
+  if (isEdgeWorkerRuntime()) {
+    if (!inMemoryCache) inMemoryCache = buildSeedState();
+    return inMemoryCache;
+  }
   const filePath = customPath ?? STORE_FILE;
   if (!fs.existsSync(filePath)) {
     const seed = buildSeedState();
@@ -245,6 +253,10 @@ export function readStore(customPath?: string): StoreState {
 }
 
 export function writeStore(state: StoreState, customPath?: string): void {
+  if (isEdgeWorkerRuntime()) {
+    inMemoryCache = state;
+    return;
+  }
   const filePath = customPath ?? STORE_FILE;
   fs.mkdirSync(path.dirname(filePath), { recursive: true });
   fs.writeFileSync(filePath, JSON.stringify(state, null, 2), "utf8");
