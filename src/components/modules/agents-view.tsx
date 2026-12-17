@@ -20,7 +20,7 @@ interface AgentSpec {
 const INITIAL_AGENTS: AgentSpec[] = [
   {
     id: "research",
-    name: "Research agent",
+    name: "Research bean",
     role: "Collects public sources and records references.",
     scope: "Browser · Read only",
     instructions: "Compare like-for-like and record a reference for each finding.",
@@ -28,7 +28,7 @@ const INITIAL_AGENTS: AgentSpec[] = [
   },
   {
     id: "analysis",
-    name: "Analysis agent",
+    name: "Analysis bean",
     role: "Classifies evidence and flags uncertain findings.",
     scope: "Files · Project only",
     instructions: "Cross-check extracted metrics and flag unverified values explicitly.",
@@ -36,7 +36,7 @@ const INITIAL_AGENTS: AgentSpec[] = [
   },
   {
     id: "reporting",
-    name: "Reporting agent",
+    name: "Reporting bean",
     role: "Turns reviewed evidence into reports and spreadsheets.",
     scope: "Create · Draft only",
     instructions: "Format concise summaries with inline citations and evidence gaps.",
@@ -66,7 +66,7 @@ export function AgentsView() {
       {
         id: `a-${Date.now()}`,
         name: newName.trim(),
-        role: newRole.trim() || "Custom specialist agent.",
+        role: newRole.trim() || "Custom specialist bean.",
         scope: "Project scoped",
         instructions: "Follow workspace approval policies.",
         model: "Auto"
@@ -84,17 +84,16 @@ export function AgentsView() {
           <BeansMascot size={44} className="h-11 w-11 shrink-0 object-contain" />
           <div>
             <div className="flex items-center gap-2.5">
-              <h1 className="text-2xl font-semibold tracking-tight text-charja-white">Agents</h1>
-              <StatusIndicator label="BEANS" tone="teal" />
+              <h1 className="text-2xl font-semibold tracking-tight text-charja-white">Beans</h1>
             </div>
             <p className="mt-0.5 text-sm text-charja-white/75">
-              Beans — persistent, always-on KOLLITE assistants you can invoke in chat or workflows.
+              Persistent, always-on KOLLITE companions you can invoke in chat or workflows.
             </p>
           </div>
         </div>
         <Button variant="primary" size="sm" onClick={() => setCreateOpen(true)}>
           <Plus className="h-3.5 w-3.5" />
-          New agent
+          New bean
         </Button>
       </div>
 
@@ -104,7 +103,7 @@ export function AgentsView() {
           type="text"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Search agents..."
+          placeholder="Search beans..."
           className="h-10 w-full rounded-[12px] border border-charja-divider bg-charja-white/85 pl-10 pr-4 text-sm text-charja-ink focus:border-charja-teal focus:outline-none"
         />
       </div>
@@ -132,7 +131,7 @@ export function AgentsView() {
       <GlassDialog
         open={Boolean(activeAgent)}
         onClose={() => setActiveAgent(null)}
-        title={activeAgent?.name ?? "Agent configuration"}
+        title={activeAgent?.name ?? "Bean configuration"}
         description={activeAgent?.role}
       >
         {activeAgent && (
@@ -163,7 +162,7 @@ export function AgentsView() {
       <GlassDialog
         open={createOpen}
         onClose={() => setCreateOpen(false)}
-        title="Create agent"
+        title="Create bean"
       >
         <form onSubmit={handleCreate} className="space-y-3">
           <input
@@ -171,7 +170,7 @@ export function AgentsView() {
             required
             value={newName}
             onChange={(e) => setNewName(e.target.value)}
-            placeholder="Agent name"
+            placeholder="Bean name"
             className="h-10 w-full rounded-[10px] border border-charja-edge bg-charja-white px-3 text-sm text-charja-ink"
           />
           <input

@@ -17,10 +17,10 @@ export const CHARJA_NAV_ITEMS: NavItem[] = [
   },
   {
     id: "agents",
-    label: "Agents",
+    label: "Beans",
     href: "/agents",
     group: "Core",
-    description: "Beans — KOLLITE's persistent, always-on AI agents with long-term memory, schedules, and delegated work."
+    description: "Persistent, always-on KOLLITE Beans with long-term memory, schedules, and delegated work."
   },
   {
     id: "memory",

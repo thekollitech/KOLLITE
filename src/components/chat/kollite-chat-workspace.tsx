@@ -13,6 +13,7 @@ import {
   Mic,
   Paperclip,
   RefreshCw,
+  Share2,
   Sparkles,
   X
 } from "lucide-react";
@@ -34,7 +35,7 @@ const SUGGESTED_PROMPTS = [
 ];
 
 const MODELS = ["Auto", "Reasoning", "Fast"] as const;
-const AGENTS = ["No agent", "Research agent", "Analysis agent", "Reporting agent"] as const;
+const BEANS = ["No bean", "Research bean", "Analysis bean", "Reporting bean"] as const;
 
 export function KolliteChatWorkspace({
   initialMessages = []
@@ -44,13 +45,14 @@ export function KolliteChatWorkspace({
   const [messages, setMessages] = React.useState<ChatMessage[]>(initialMessages);
   const [input, setInput] = React.useState("");
   const [model, setModel] = React.useState<(typeof MODELS)[number]>("Auto");
-  const [agent, setAgent] = React.useState<(typeof AGENTS)[number]>("No agent");
+  const [agent, setAgent] = React.useState<(typeof BEANS)[number]>("No bean");
   const [modelOpen, setModelOpen] = React.useState(false);
   const [agentOpen, setAgentOpen] = React.useState(false);
   const [attachedFile, setAttachedFile] = React.useState<string | null>(null);
   const [listening, setListening] = React.useState(false);
   const [isStreaming, setIsStreaming] = React.useState(false);
   const [copiedId, setCopiedId] = React.useState<string | null>(null);
+  const [sharedId, setSharedId] = React.useState<string | null>(null);
   const fileInputRef = React.useRef<HTMLInputElement>(null);
 
   const sendPrompt = async (rawText: string) => {
@@ -75,11 +77,11 @@ export function KolliteChatWorkspace({
           prompt: text,
           modelPreference: model,
           agentId:
-            agent === "Research agent"
+            agent === "Research bean"
               ? "agent-research"
-              : agent === "Analysis agent"
+              : agent === "Analysis bean"
               ? "agent-analysis"
-              : agent === "Reporting agent"
+              : agent === "Reporting bean"
               ? "agent-reporting"
               : undefined
         })
@@ -94,7 +96,7 @@ export function KolliteChatWorkspace({
       const reply: ChatMessage = {
         id: `a-${Date.now() + 1}`,
         role: "assistant",
-        agent: agent !== "No agent" ? agent : data.modelId,
+        agent: agent !== "No bean" ? agent : "KOLLITE",
         content: data.reply ?? data.error ?? "No response received.",
         suggestedRoute: data.createdTaskId
           ? { label: "View created task", href: `/work/${data.createdTaskId}` }
@@ -119,6 +121,20 @@ export function KolliteChatWorkspace({
     navigator.clipboard?.writeText(text);
     setCopiedId(id);
     setTimeout(() => setCopiedId(null), 1500);
+  };
+
+  const handleShare = async (id: string, text: string) => {
+    try {
+      if (typeof navigator !== "undefined" && navigator.share) {
+        await navigator.share({ title: "KOLLITE", text });
+      } else {
+        await navigator.clipboard?.writeText(text);
+      }
+      setSharedId(id);
+      setTimeout(() => setSharedId(null), 1500);
+    } catch {
+      // User dismissed native share sheet
+    }
   };
 
   const handleRegenerate = () => {
@@ -202,7 +218,7 @@ export function KolliteChatWorkspace({
             )}
           </div>
 
-          {/* Agent Selector */}
+          {/* Bean Selector */}
           <div className="relative">
             <button
               type="button"
@@ -218,7 +234,7 @@ export function KolliteChatWorkspace({
             </button>
             {agentOpen && (
               <div className="liquid-glass-dark absolute bottom-full left-0 z-30 mb-1.5 w-44 rounded-[12px] p-1">
-                {AGENTS.map((a) => (
+                {BEANS.map((a) => (
                   <button
                     key={a}
                     type="button"
@@ -322,8 +338,8 @@ export function KolliteChatWorkspace({
   }
 
   return (
-    <div className="mx-auto flex min-h-[calc(100vh-5.5rem)] w-full max-w-[760px] flex-col justify-between">
-      <div className="space-y-6 pb-8 pt-4">
+    <div className="mx-auto flex min-h-[calc(100vh-11rem)] w-full max-w-[760px] flex-col justify-between">
+      <div className="space-y-6 pb-6 pt-4">
         {messages.map((msg) =>
           msg.role === "user" ? (
             <div key={msg.id} className="flex justify-end">
@@ -377,6 +393,18 @@ export function KolliteChatWorkspace({
                     <RefreshCw className="h-3 w-3" />
                     Regenerate
                   </button>
+                  <button
+                    type="button"
+                    onClick={() => void handleShare(msg.id, msg.content)}
+                    className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] hover:bg-charja-white/10 hover:text-charja-white"
+                  >
+                    {sharedId === msg.id ? (
+                      <Check className="h-3 w-3 text-charja-teal" />
+                    ) : (
+                      <Share2 className="h-3 w-3" />
+                    )}
+                    {sharedId === msg.id ? "Shared" : "Share"}
+                  </button>
                 </div>
               </div>
             </div>
@@ -391,7 +419,7 @@ export function KolliteChatWorkspace({
         )}
       </div>
 
-      <div className="sticky bottom-3 pb-2">{composer}</div>
+      <div className="sticky bottom-[88px] z-20 pb-2">{composer}</div>
     </div>
   );
 }

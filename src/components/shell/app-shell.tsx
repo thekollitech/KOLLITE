@@ -4,7 +4,7 @@ import * as React from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Menu, SquarePen } from "lucide-react";
+import { Menu, SquarePen, User } from "lucide-react";
 import { motion } from "framer-motion";
 import { FloatingSidebar } from "@/components/shell/floating-sidebar";
 import { SpiritCompanion } from "@/components/mascots/spirit-companion";
@@ -27,7 +27,7 @@ function getPageTitle(pathname: string): string {
   }
   if (pathname.startsWith("/work/")) return "Execution Trace";
   if (pathname === "/browser/approval") return "Approval Gate";
-  if (pathname === "/agents") return "Agents · Beans";
+  if (pathname === "/agents") return "Beans";
   if (pathname === "/computer") return "Computer · Spirit";
   const match = CHARJA_NAV_ITEMS.find((n) => pathname.startsWith(n.href) && n.href !== "/");
   return match?.label ?? "KOLLITE";
@@ -99,11 +99,12 @@ export function AppShell({ supabaseConfigured, children }: AppShellProps) {
                 <SquarePen className="h-3.5 w-3.5 text-charja-teal" />
               </Link>
               <Link
-                href="/control"
-                title={supabaseConfigured ? "Connected" : "Settings & Control"}
-                className="flex h-8 w-8 items-center justify-center rounded-full border border-charja-teal/45 bg-charja-teal/25 text-[11px] font-semibold text-charja-white backdrop-blur-md"
+                href="/control?tab=Account"
+                aria-label="Profile"
+                title={supabaseConfigured ? "Profile & Settings" : "Profile"}
+                className="flex h-8 w-8 items-center justify-center rounded-full border border-charja-teal/45 bg-charja-teal/25 text-charja-white backdrop-blur-md transition-colors hover:bg-charja-teal/35"
               >
-                AP
+                <User className="h-4 w-4" />
               </Link>
             </div>
           </div>
