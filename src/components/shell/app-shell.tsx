@@ -8,6 +8,7 @@ import { Menu, SquarePen, User } from "lucide-react";
 import { motion } from "framer-motion";
 import { FloatingSidebar } from "@/components/shell/floating-sidebar";
 import { SpiritCompanion } from "@/components/mascots/spirit-companion";
+import { OceanBackdrop } from "@/components/theme/ocean-backdrop";
 import { ThemeToggleButton } from "@/components/theme/theme-switcher";
 import { GlassDialog } from "@/components/ui/dialog";
 import { CHARJA_NAV_ITEMS } from "@/config/navigation";
@@ -63,7 +64,8 @@ export function AppShell({ supabaseConfigured, children }: AppShellProps) {
   const title = getPageTitle(pathname);
 
   return (
-    <div className="charja-canvas min-h-screen">
+    <div className="charja-canvas relative min-h-screen">
+      <OceanBackdrop />
       <FloatingSidebar
         collapsed={collapsed}
         onToggleCollapse={() => setCollapsed((v) => !v)}
@@ -72,7 +74,7 @@ export function AppShell({ supabaseConfigured, children }: AppShellProps) {
         onOpenSearch={() => setCmdOpen(true)}
       />
 
-      <div className="pb-28 transition-all duration-200">
+      <div className="relative z-10 pb-28 transition-all duration-200">
         {/* Minimal Top Bar */}
         <header className="sticky top-0 z-20 px-4 pt-3 sm:px-6 lg:px-8">
           <div className="mx-auto flex h-11 max-w-6xl items-center justify-between">
