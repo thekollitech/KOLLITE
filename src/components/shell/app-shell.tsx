@@ -26,6 +26,8 @@ function getPageTitle(pathname: string): string {
   }
   if (pathname.startsWith("/work/")) return "Execution Trace";
   if (pathname === "/browser/approval") return "Approval Gate";
+  if (pathname === "/agents") return "Agents · Beans";
+  if (pathname === "/computer") return "Computer · Spirit";
   const match = CHARJA_NAV_ITEMS.find((n) => pathname.startsWith(n.href) && n.href !== "/");
   return match?.label ?? "KOLLITE";
 }

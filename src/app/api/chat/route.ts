@@ -79,6 +79,15 @@ export async function POST(req: Request) {
         ? "summarization"
         : "research";
 
+    const systemParts = [
+      "You are KOLLITE (by THEKOLLI TECH). Your persistent always-on agent capability is named Beans, and your real-time computer-use capability is named Spirit."
+    ];
+    if (memories.length > 0) {
+      systemParts.push(
+        `Relevant memory:\n${memories.map((m) => `- (${m.scope}) ${m.content}`).join("\n")}`
+      );
+    }
+
     const gatewayRes = await invokeModelGateway({
       tenant: session.tenant,
       agentId,
@@ -88,10 +97,7 @@ export async function POST(req: Request) {
       messages,
       requestedModel: allowedModel,
       maxOutputTokens,
-      systemPrompt:
-        memories.length > 0
-          ? `Relevant memory:\n${memories.map((m) => `- (${m.scope}) ${m.content}`).join("\n")}`
-          : undefined,
+      systemPrompt: systemParts.join("\n\n"),
       byokApiKey
     });
 

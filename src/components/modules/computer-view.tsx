@@ -133,6 +133,7 @@ export function ComputerView() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2.5">
           <h1 className="text-xl font-semibold text-charja-white">Computer</h1>
+          <StatusIndicator label="SPIRIT" tone="teal" />
           <StatusIndicator
             label={session ? session.status.replace("_", " ") : "Ready"}
             tone={session?.status === "active" ? "teal" : "neutral"}

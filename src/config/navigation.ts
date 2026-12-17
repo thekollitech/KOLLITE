@@ -20,7 +20,7 @@ export const CHARJA_NAV_ITEMS: NavItem[] = [
     label: "Agents",
     href: "/agents",
     group: "Core",
-    description: "Create persistent specialists with their own instructions, tools, permissions and memory."
+    description: "Beans — KOLLITE's persistent, always-on AI agents with long-term memory, schedules, and delegated work."
   },
   {
     id: "memory",
@@ -48,7 +48,7 @@ export const CHARJA_NAV_ITEMS: NavItem[] = [
     label: "Computer",
     href: "/computer",
     group: "Execution",
-    description: "Supervise supported graphical tasks in an isolated desktop session."
+    description: "Spirit — KOLLITE's real-time computer-use capability with live screen viewing, annotations, and instant user takeover."
   },
   {
     id: "studio",

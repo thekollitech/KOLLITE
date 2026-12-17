@@ -80,9 +80,12 @@ export function AgentsView() {
     <div className="mx-auto max-w-4xl space-y-5 py-2">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-charja-white">Agents</h1>
+          <div className="flex items-center gap-2.5">
+            <h1 className="text-2xl font-semibold tracking-tight text-charja-white">Agents</h1>
+            <StatusIndicator label="BEANS" tone="teal" />
+          </div>
           <p className="mt-0.5 text-sm text-charja-white/75">
-            Specialised assistants you can invoke in chat or workflows.
+            Beans — persistent, always-on KOLLITE assistants you can invoke in chat or workflows.
           </p>
         </div>
         <Button variant="primary" size="sm" onClick={() => setCreateOpen(true)}>

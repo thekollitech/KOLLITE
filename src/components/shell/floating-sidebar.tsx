@@ -32,20 +32,20 @@ import { cn } from "@/lib/utils";
 import { ThemePreferenceControl } from "@/components/theme/theme-switcher";
 
 const PRIMARY_NAV = [
-  { label: "KOLLITE AI", href: "/", icon: Sparkles },
-  { label: "Agents", href: "/agents", icon: Bot },
-  { label: "Work", href: "/work", icon: CheckSquare },
-  { label: "Memory", href: "/memory", icon: Database },
-  { label: "Projects", href: "/create", icon: FolderKanban }
+  { label: "KOLLITE AI", href: "/", icon: Sparkles, tooltip: "KOLLITE AI" },
+  { label: "Agents", href: "/agents", icon: Bot, tooltip: "Agents · Beans (Persistent AI Agents)" },
+  { label: "Work", href: "/work", icon: CheckSquare, tooltip: "Work & Delegated Tasks" },
+  { label: "Memory", href: "/memory", icon: Database, tooltip: "Persistent Memory" },
+  { label: "Projects", href: "/create", icon: FolderKanban, tooltip: "Projects & Deliverables" }
 ];
 
 const SECONDARY_NAV = [
-  { label: "Browser", href: "/browser", icon: Globe },
-  { label: "Computer", href: "/computer", icon: Cpu },
-  { label: "Studio", href: "/studio", icon: Code2 },
-  { label: "Flow", href: "/flow", icon: GitBranch },
-  { label: "Create", href: "/create", icon: Sparkles },
-  { label: "Connect", href: "/connect", icon: Plug }
+  { label: "Browser", href: "/browser", icon: Globe, tooltip: "Isolated Browser" },
+  { label: "Computer", href: "/computer", icon: Cpu, tooltip: "Computer · Spirit (Real-time Computer Use)" },
+  { label: "Studio", href: "/studio", icon: Code2, tooltip: "Code Studio" },
+  { label: "Flow", href: "/flow", icon: GitBranch, tooltip: "Workflow Builder" },
+  { label: "Create", href: "/create", icon: Sparkles, tooltip: "Create Deliverables" },
+  { label: "Connect", href: "/connect", icon: Plug, tooltip: "Connected Apps" }
 ];
 
 const RECENT_CHATS = [
@@ -217,7 +217,7 @@ export function FloatingSidebar({
               key={item.label}
               href={item.href}
               onClick={onCloseMobile}
-              title={item.label}
+              title={item.tooltip}
               aria-current={isActive ? "page" : undefined}
               className={cn(
                 "group relative flex items-center gap-2.5 rounded-[15px] p-1 text-[13px] font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-charja-teal",
@@ -263,7 +263,7 @@ export function FloatingSidebar({
                     key={item.label}
                     href={item.href}
                     onClick={onCloseMobile}
-                    title={item.label}
+                    title={item.tooltip}
                     aria-current={isActive ? "page" : undefined}
                     className={cn(
                       "group flex items-center gap-2.5 rounded-[15px] p-1 text-[13px] font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-charja-teal",
